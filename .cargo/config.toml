@@ -1,0 +1,5 @@
+[build]
+rustflags = ["-D", "warnings"]
+
+[env]
+CARGO_TERM_COLOR = "always"

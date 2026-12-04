@@ -1,0 +1,45 @@
+POST-QUANTUM CRYPTOCURRENCY: TIMING & DESIGN CONSIDERATIONS
+(Source: README.md. Background notes behind the decisions in project-overview.md.)
+
+SUMMARY
+
+Strategically, yes. From a narrative and market-demand standpoint, right now is an ideal window, as quantum security is dominating crypto and cybersecurity headlines.
+
+Technically, it is harder. Building a PQC cryptocurrency today comes with steep performance penalties and newly emerging cryptographic uncertainties that require careful architectural choices.
+
+
+WHY IT IS A STRONG TIME (MARKET & NARRATIVE)
+
+- Peak market urgency: Quantum risk has shifted from a distant theoretical debate to an active market catalyst. Following urgent advisories from the U.S. NSA and UK NCSC accelerating PQC transitions, major legacy chains like Bitcoin and Ethereum have faced sharp market scrutiny. Their current elliptic-curve signatures (ECDSA/Ed25519) are vulnerable to future quantum attacks.
+- Legacy chains move slowly: Retrofitting established blockchains without breaking backwards compatibility, or forcing users to migrate billions of dollars in unspent funds, is notoriously slow. Bitcoin's formal post-quantum signature proposals aren't expected until 2027. A greenfield blockchain built "quantum-native" from block zero avoids legacy migration friction entirely.
+- Institutional & enterprise alignment: Governments and financial institutions are actively mandating PQC readiness. A network compliant with NIST PQC standards from day one is well positioned for institutional custody, enterprise tokenization, and regulated financial use cases.
+
+
+WHY IT IS TRICKY RIGHT NOW (TECHNICAL & CRYPTOGRAPHIC)
+
+Severe signature & key bloat
+
+Unlike encrypted messaging (where PQC is only needed once during a handshake), a blockchain must store and broadcast a digital signature for every single transaction forever. Post-quantum signatures are 20x to 70x larger than classical ones.
+
+  Algorithm                      Public key      Signature          Blockchain impact
+  ECDSA / Ed25519 (current)      ~32-33 B        ~64-72 B           Baseline
+  FN-DSA-1024 (Falcon, draft)    1,793 B         1,280 B            ~20x larger; complex floating-point math
+  ML-DSA-87 (Dilithium)          2,592 B         4,627 B            ~70x larger; heavy ledger bloat & bandwidth
+  SLH-DSA (SPHINCS+)             32-64 B         ~8,000-49,000 B    Tiny keys, massive signatures; slow signing
+
+New AI-driven cryptanalysis risks
+
+AI models are now accelerating mathematical research into cryptography. Anthropic disclosed research showing a theoretical quantum attack method targeting structured lattice algorithms like ML-KEM and ML-DSA. Independent cryptographers confirmed the attack is "galactic" (it requires impractical computing resources far beyond real-world settings). It still served as a wake-up call: hardcoding a single PQC algorithm into your consensus layer today could leave you exposed if mathematical shortcuts improve.
+
+Tooling & hardware wallet gaps
+
+Almost no mainstream hardware wallets (Ledger, Trezor) or standard Web3 browser extensions natively support PQC signing yet. You would have to build and audit your own wallet infrastructure, RPC libraries, and zero-knowledge/rollup verifiers from scratch.
+
+
+BEST PRACTICES IF YOU BUILD NOW
+
+1. Enforce crypto-agility. Never hardcode one signature scheme into the protocol. Use account abstraction so user accounts can dynamically verify different signature types, and swap algorithms cleanly via governance if a math flaw emerges.
+2. Consider hash-based signatures. Hash functions rely on conservative, battle-tested math rather than newer lattice assumptions. Both Ethereum and Bitcoin researchers increasingly favor hash-based schemes (like SLH-DSA variants) for long-term blockchain security, using aggregation or zero-knowledge proofs to compress their large sizes.
+3. Use hybrid signatures. Combine a fast classical signature (like Ed25519) with a post-quantum signature (like ML-DSA or SLH-DSA). An attacker must then break both systems to forge a transaction.
+
+(v1 takes the lean form of #1: a version byte on addresses and transactions. #2 and #3 are deferred. See project-overview.md.)
